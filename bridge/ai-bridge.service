@@ -1,0 +1,19 @@
+[Unit]
+Description=AI bridge worker: lets Claude Code ask ChatGPT / Gemini / Grok web (~/development/ai-bridge)
+Documentation=file://%h/development/ai-bridge/README.md
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/development/ai-bridge/bridge.py watch
+Environment=PYTHONUNBUFFERED=1
+# The worker starts its own Chrome (class ai-bridge, parked on special:bridge
+# by hyprland.conf). Chrome lives in this unit's cgroup, so stopping the
+# service closes it too; SIGTERM lets Chrome save its logins first.
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Open UYANIXUS: watch and steer Claude's discussions with ChatGPT, Gemini and Grok.
+# Single-instance (SUPER+U).   --toggle   close it instead when it is the focused window
+#                              --open ID  open that conversation
+# setsid: detached from the caller. cairo + no GL: the app draws with cairo only; GTK's
+# default renderer loads the NVIDIA driver, and GDK's GL setup alone costs ~70 MiB.
+GSK_RENDERER=cairo GDK_DISABLE=gl,vulkan exec setsid -f python3 "$(dirname "$(readlink -f "$0")")/uyanixus.py" "$@" >>"${XDG_CACHE_HOME:-$HOME/.cache}/uyanixus.log" 2>&1

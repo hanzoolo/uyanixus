@@ -1,0 +1,60 @@
+/* The app's own surface, for a mode that differs from the Look, and under every style that
+   paints its own (glass). Replaces the Look's literal colours (style.css) with the mode's:
+   @ux_bg, @ux_fg, @ux_accent … come from appearance.py. Filled tokens: {NAME}. */
+
+window.ux { background: @ux_bg; color: @ux_fg; }
+window.ux label, window.ux textview text { color: inherit; }
+/* state tags (outcomes.GROUPS) keep their colour over the inherit above: app.css's hexes, mixed
+   toward the text colour so they read on light surfaces too (darker there, lighter on dark) */
+window.ux label.ux-tag.ux-gc-grey { color: mix(#8f8f99, @ux_fg, {TAG_INK}); }
+window.ux label.ux-tag.ux-gc-yellow { color: mix(#e5b93a, @ux_fg, {TAG_AMBER}); }
+window.ux label.ux-tag.ux-gc-blue { color: mix(#4c8ff0, @ux_fg, {TAG_INK}); }
+window.ux label.ux-tag.ux-gc-green { color: mix(#3fb871, @ux_fg, {TAG_INK}); }
+window.ux label.ux-stale { color: mix(#e5b93a, @ux_fg, {TAG_AMBER}); }
+window.ux label.ux-gval.ux-gbest { color: @ux_accent; }   /* Model guide: a column's best figure */
+window.ux button.ux-outchip:checked { background: alpha(@ux_accent, 0.22); border-color: alpha(@ux_accent, 0.45); }
+window.ux button, window.ux menubutton > button, window.ux dropdown > button {
+  background: alpha(@ux_fg, 0.07); color: @ux_fg; border: 1px solid alpha(@ux_fg, 0.14);
+  box-shadow: none; }
+window.ux button:hover, window.ux menubutton > button:hover, window.ux dropdown > button:hover {
+  background: alpha(@ux_fg, 0.12); }
+window.ux button:checked { background: alpha(@ux_fg, 0.16); }
+window.ux button.flat, window.ux menubutton.flat > button { background: none; border-color: transparent; }
+window.ux button.flat:hover, window.ux menubutton.flat > button:hover { background: alpha(@ux_fg, 0.08); }
+/* the composer (2026-11-27, Claude's): grey round Send ↑, plain-text pickers under the box. Here
+   too: this sheet outranks app.css, and its button rule above would box them in */
+window.ux button.ux-send { background: alpha(@ux_fg, 0.22); border: none; border-radius: 999px; }
+window.ux button.ux-send:hover { background: alpha(@ux_fg, 0.32); }
+window.ux button.ux-send.empty { background: alpha(@ux_fg, 0.10); }
+window.ux .ux-comp-under button.ux-modelchip, window.ux menubutton.ux-projpick > button {
+  background: none; border-color: transparent; }
+window.ux .ux-comp-under button.ux-modelchip:hover, window.ux menubutton.ux-projpick > button:hover {
+  background: alpha(@ux_fg, 0.07); }
+window.ux button.primary { background: @ux_accent; color: @ux_on_accent; border: none; font-weight: bold; }
+window.ux button.primary:hover { background: mix(@ux_accent, @ux_fg, 0.12); }
+window.ux button:disabled { opacity: 0.45; }
+/* a segment's halves (Settings, the start screen's kind) are not buttons of their own */
+window.ux .ux-seg button { border-color: transparent; box-shadow: none; }
+window.ux .ux-seg button:not(:checked):not(:hover) { background: none; }
+window.ux .hint, window.ux .status, window.ux .section-title, window.ux .metric-name { color: alpha(@ux_fg, 0.62); }
+window.ux .status.err, window.ux .ux-bridge { color: @ux_red; }
+window.ux .status.ok { color: @ux_green; }
+window.ux .looklist, window.ux stacksidebar { background: none; color: inherit; border-right-color: alpha(@ux_fg, 0.10); }
+window.ux .looklist row:selected, window.ux list row:selected { background: alpha(@ux_accent, 0.16); color: inherit; }
+/* the sidebar's current filter (All / a project / a system) and the project editor's picks */
+window.ux button.flat.ux-current, window.ux list row.ux-current,
+window.ux .ux-gicons button.flat:checked { background: alpha(@ux_accent, 0.16); }
+window.ux button.flat.ux-swatch:checked { background: none; box-shadow: inset 0 0 0 2px alpha(@ux_accent, 0.9); }
+window.ux entry { background: alpha(@ux_fg, 0.06); color: @ux_fg; border-color: alpha(@ux_fg, 0.16); }
+window.ux expander title, window.ux expander arrow { color: inherit; }
+window.ux link, window.ux button.link { color: @ux_accent; }
+window.ux scrollbar slider { background: alpha(@ux_fg, 0.28); }
+window.ux popover > contents, window.ux popover > arrow {
+  background: @ux_raised; color: @ux_fg; border: 1px solid alpha(@ux_fg, 0.12); }
+window.ux popover listview, window.ux popover list { background: none; color: @ux_fg; }
+window.ux popover row:hover, window.ux popover listview > row:hover { background: alpha(@ux_fg, 0.08); }
+window.ux tooltip, tooltip.background { background: @ux_raised; color: @ux_fg; }
+window.ux textview text selection, window.ux label selection { background: alpha(@ux_accent, 0.35); }
+/* (2026-11-28) Settings › Appearance's picture cards: the picked one has an accent ring (this sheet's
+   button rule above sets box-shadow: none, so the ring lives here too) */
+window.ux button.ux-optcard:checked { box-shadow: inset 0 0 0 2px @ux_accent; background: alpha(@ux_accent, 0.10); }

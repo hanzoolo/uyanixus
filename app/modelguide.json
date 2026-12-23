@@ -1,0 +1,242 @@
+{
+  "checked": "2026-11-27",
+  "about": "What each model is good at, and when to switch. Every benchmark figure is copied from one of the sources below, as published on the date shown (hover a test for what it measures); a dash means no published figure was found. Vendors run tests at different settings, so compare numbers within one test, not across tests. Refresh: ask Claude Code to re-check app/modelguide.json against the sources.",
+  "tests": [
+    {"key": "tb4", "area": "Coding", "test": "Terminal-Bench 4.0", "what": "agentic coding in a terminal: the % of real tasks finished"},
+    {"key": "hle", "area": "Reasoning", "test": "Humanity's Last Exam (with tools)", "what": "very hard expert questions across subjects"},
+    {"key": "osworld", "area": "Computer use", "test": "OSWorld 2.1", "what": "operating a desktop to finish tasks"},
+    {"key": "gdpval", "area": "Knowledge work", "test": "GDPval-AA v2.1 (Elo)", "what": "professional work products, rated against each other; higher is better"}
+  ],
+  "app_tasks": {
+    "about": "Claude only, by what you do in UYANIXUS. The model and effort are what to pick in the composer; move up only when the reply falls short. The app's defaults: Sonnet 5.5 for talking, Opus 5.5 for building, Haiku 5.5 for titles.",
+    "stages": [
+      {"stage": "Discuss", "where": "the Chat lane, your talking pick", "rows": [
+        {"task": "Talking an idea through", "model": "sonnet", "effort": "Default", "up": "Answers feel shallow: High", "why": "The app's talking default: Anthropic's best balance of speed and intelligence."},
+        {"task": "A quick fact, rewording, a short summary", "model": "haiku", "effort": "Low", "up": "It misreads the question: Sonnet 5.5", "why": "The fastest and lightest on your limits."},
+        {"task": "A hard decision: design, architecture, a trade-off", "model": "opus", "effort": "High", "up": "Still unsure: XHigh, then Fable 5.2", "why": "Built for long, demanding work; ahead of Sonnet on hard reasoning (HLE 67.7% vs 64.5%)."},
+        {"task": "Asking @ChatGPT, @Gemini or @Grok through the desk", "model": "sonnet", "effort": "Default", "up": "Weighing their replies is the hard part: Opus 5.5", "why": "Claude sends the question and compares the answers; the other models do the brainstorming."},
+        {"task": "Screenshots and images of your desktop or an app", "model": "sonnet", "effort": "Default", "up": "It misreads the screen: Opus 5.5", "why": "Close to Opus on computer use (OSWorld 80.1% vs 81.8%) at half the price."},
+        {"task": "A long chat past 80k: Continue from a summary", "model": "same", "effort": "same", "up": "", "why": "The fresh session is what saves your limits; switching model doesn't."}
+      ]},
+      {"stage": "Plan", "where": "Finalize \u2192 Plan, the conversation's note", "rows": [
+        {"task": "Finalize \u2192 Plan: the plan and its Handoff", "model": "opus", "effort": "High", "up": "", "why": "Every build step starts from this plan, so its mistakes repeat in each one."},
+        {"task": "A conclusion-only note, the Decisions list", "model": "sonnet", "effort": "Default", "up": "", "why": "Summing up what was said needs no deep reasoning."}
+      ]},
+      {"stage": "Build", "where": "the Build page, your build pick", "rows": [
+        {"task": "A multi-file feature or a new module", "model": "opus", "effort": "High", "up": "A step fails twice: XHigh", "why": "The app's build default, made for long-running agentic coding; its best Terminal-Bench 4.0 run was at XHigh."},
+        {"task": "A small, clear step: one file, a style tweak, a rename", "model": "sonnet", "effort": "Default", "up": "It misses the point: Opus 5.5", "why": "Scores higher on Terminal-Bench 4.0 than Opus 5.5 (70.6% vs 66.4%) at half the price."},
+        {"task": "Retry after a failed step", "model": "same", "effort": "one up", "up": "Fails again: the next model up", "why": "Raise effort before switching model."},
+        {"task": "Opus 5.5 failed even at XHigh", "model": "fable", "effort": "Default", "up": "", "why": "The strongest model; needs usage credits on your plan."}
+      ]},
+      {"stage": "Systems and projects", "where": "conversations with read access to code", "rows": [
+        {"task": "Where is\u2026, explain this code", "model": "sonnet", "effort": "Default", "up": "", "why": "Reading and explaining is everyday work."},
+        {"task": "A bug hunt: the root cause across a system", "model": "opus", "effort": "High", "up": "Still stuck: XHigh, then Fable 5.2", "why": "Many files and hypotheses at once: long, demanding work."}
+      ]},
+      {"stage": "Automatic", "where": "the app picks; nothing to choose", "rows": [
+        {"task": "Naming a new conversation", "model": "haiku", "effort": "", "up": "", "why": "One quick call after the first reply. Turn it off in Settings \u203a Conversations \u203a Name new conversations."}
+      ]}
+    ],
+    "ladder": ["Haiku 5.5 Low", "Sonnet 5.5 Default", "Sonnet 5.5 High", "Opus 5.5 High", "Opus 5.5 XHigh", "Fable 5.2"],
+    "ladder_note": "Raise effort before switching model. Max isn't always better: Anthropic reports Sonnet 5.5 scored lower at Max than XHigh on long coding runs."
+  },
+  "tasks": [
+    {"task": "Brainstorming, ideas and alternatives", "pick": "@ChatGPT", "effort": "", "why": "Your desk default for brainstorming and general topics."},
+    {"task": "Current information, visuals, animation", "pick": "@Gemini", "effort": "", "why": "Your desk default for online data and visuals."},
+    {"task": "A blunt, less filtered second take", "pick": "@Grok", "effort": "", "why": "Your desk default for open takes; the free tier runs out fast."},
+    {"task": "Code with no internet, or kept private", "pick": "qwen2.5-coder 7B", "effort": "", "why": "Offline, on this machine; a code specialist."},
+    {"task": "Short private text with no internet", "pick": "phi4-mini", "effort": "", "why": "Offline and the smallest, so the quickest to answer here."}
+  ],
+  "efforts": [
+    {"level": "Default", "what": "No setting is passed, so the model's own default applies. Claude Code uses Medium; on the API Sonnet 5.5 and Fable 5.2 default to High."},
+    {"level": "Low", "what": "Least thinking: fastest, lightest on your limits. For quick or routine replies."},
+    {"level": "Medium", "what": "Claude Code's default: a balance for most work."},
+    {"level": "High", "what": "More thinking before answering: for hard problems. Slower and uses more of your limits."},
+    {"level": "XHigh", "what": "More again. Opus 5.5 posted its best Terminal-Bench 4.0 score here, and Sonnet 5.5 its best FrontierCode. Not on the 4.6 models or Haiku 4.5."},
+    {"level": "Max", "what": "The most thinking: slowest and heaviest. Not always better: Anthropic reports Sonnet 5.5 scored lower at Max than XHigh on long coding runs."}
+  ],
+  "models": [
+    {
+      "id": "fable", "kind": "claude", "name": "Fable 5.2",
+      "specialty": "The strongest Claude: demanding reasoning and long-horizon agentic work.",
+      "tags": ["Strongest", "Usage credits"],
+      "best_for": ["The hardest problems, when Opus 5.5 falls short", "Long, many-step agentic work", "Hard expert reasoning (highest Humanity's Last Exam score here)"],
+      "weaker_at": ["Cost: twice Opus 5.5 per token", "Needs usage credits on your plan; the CLI stops without them"],
+      "facts": [["Price (API, per 1M tokens in / out)", "$8 / $40"], ["Context", "1M tokens · 128K out"], ["Effort", "all levels; API default High"]],
+      "benchmarks": [
+        {"key": "tb4", "value": null, "source": "anthropic-fable-5-2"},
+        {"key": "hle", "value": "74.2%", "source": "anthropic-fable-5-2"},
+        {"key": "osworld", "value": "89.3%", "note": "offline set, partial", "source": "anthropic-fable-5-2"},
+        {"key": "gdpval", "value": null, "source": "anthropic-fable-5-2"}
+      ]
+    },
+    {
+      "id": "opus", "kind": "claude", "name": "Opus 5.5",
+      "specialty": "Long-running agentic coding and knowledge work; close to Fable 5.1 for half the price.",
+      "tags": ["Builds (app default)"],
+      "best_for": ["Building code over many steps", "Architecture and hard decisions", "Long documents and knowledge work"],
+      "weaker_at": ["Slower and heavier on your limits than Sonnet 5.5", "On Terminal-Bench 4.0 Sonnet 5.5 scores higher (70.6% vs 66.4%) at half the price"],
+      "facts": [["Price (API, per 1M tokens in / out)", "$4 / $20"], ["Context", "1M tokens · 128K out"], ["Effort", "all levels; default Medium"]],
+      "benchmarks": [
+        {"key": "tb4", "value": "66.4%", "note": "at XHigh", "source": "anthropic-opus-5-5"},
+        {"key": "hle", "value": "67.7%", "source": "anthropic-opus-5-5"},
+        {"key": "osworld", "value": "81.8%", "note": "partial", "source": "anthropic-opus-5-5"},
+        {"key": "gdpval", "value": "1846", "source": "anthropic-opus-5-5"}
+      ]
+    },
+    {
+      "id": "sonnet", "kind": "claude", "name": "Sonnet 5.5",
+      "specialty": "The best balance of speed and intelligence: the everyday model.",
+      "tags": ["Talking (app default)"],
+      "best_for": ["Everyday discussion and planning", "Coding at half Opus's price", "Knowledge work (GDPval-AA level with Opus 5.5)"],
+      "weaker_at": ["A little behind Opus 5.5 on hard reasoning (Humanity's Last Exam 64.5% vs 67.7%)", "Max effort can do worse than XHigh on long coding runs"],
+      "facts": [["Price (API, per 1M tokens in / out)", "$2 / $10"], ["Context", "1M tokens · 128K out"], ["Effort", "all levels; API default High"]],
+      "benchmarks": [
+        {"key": "tb4", "value": "70.6%", "source": "anthropic-sonnet-5-5"},
+        {"key": "hle", "value": "64.5%", "source": "anthropic-sonnet-5-5"},
+        {"key": "osworld", "value": "80.1%", "note": "partial", "source": "anthropic-sonnet-5-5"},
+        {"key": "gdpval", "value": "1844", "source": "anthropic-sonnet-5-5"}
+      ]
+    },
+    {
+      "id": "haiku", "kind": "claude", "name": "Haiku 5.5",
+      "specialty": "The fastest Claude: high-volume, quick tasks like sorting, extracting and routing.",
+      "tags": ["Fastest", "Names your conversations"],
+      "best_for": ["Quick answers and short summaries", "Classifying, extracting, routing", "Saving your limits on simple turns"],
+      "weaker_at": ["Agentic coding: Terminal-Bench 4.0 39.2% vs Sonnet's 70.6%", "Prompts over 100K tokens cost 5× more"],
+      "facts": [["Price (API, per 1M tokens in / out)", "from $0.10 / $0.50 (up to 100K-token prompts)"], ["Context", "1M tokens · 128K out"], ["Effort", "all levels (the first Haiku with effort); default Medium"]],
+      "benchmarks": [
+        {"key": "tb4", "value": "39.2%", "source": "anthropic-haiku-5-5"},
+        {"key": "hle", "value": "57.4%", "source": "anthropic-haiku-5-5"},
+        {"key": "osworld", "value": "72.4%", "note": "offline subset", "source": "anthropic-haiku-5-5"},
+        {"key": "gdpval", "value": "1620", "source": "anthropic-haiku-5-5"}
+      ]
+    },
+    {
+      "id": "claude-opus-5", "kind": "claude", "older": true, "name": "Opus 5",
+      "specialty": "The previous Opus. Opus 5.5 is stronger and cheaper ($4/$20 vs $5/$25): use it only to compare.",
+      "facts": [["Price", "$5 / $25"], ["Context", "1M"]],
+      "benchmarks": [
+        {"key": "tb4", "value": "52.3%", "source": "anthropic-opus-5-5"},
+        {"key": "hle", "value": "63.6%", "source": "anthropic-opus-5-5"},
+        {"key": "osworld", "value": "74.0%", "note": "partial", "source": "anthropic-opus-5-5"},
+        {"key": "gdpval", "value": "1708", "source": "anthropic-opus-5-5"}
+      ]
+    },
+    {
+      "id": "claude-opus-4-8", "kind": "claude", "older": true, "name": "Opus 4.8",
+      "specialty": "An older Opus, kept for comparison; Opus 5.5 is cheaper ($4/$20 vs $5/$25).",
+      "facts": [["Price", "$5 / $25"], ["Context", "1M"]], "benchmarks": []
+    },
+    {
+      "id": "claude-opus-4-7", "kind": "claude", "older": true, "name": "Opus 4.7",
+      "specialty": "An older Opus, kept for comparison; the first with XHigh effort.",
+      "facts": [["Price", "$5 / $25"], ["Context", "1M"]], "benchmarks": []
+    },
+    {
+      "id": "claude-opus-4-6", "kind": "claude", "older": true, "name": "Opus 4.6",
+      "specialty": "An older Opus, kept for comparison; no XHigh effort.",
+      "facts": [["Price", "$5 / $25"], ["Context", "1M"]], "benchmarks": []
+    },
+    {
+      "id": "claude-sonnet-5", "kind": "claude", "older": true, "name": "Sonnet 5",
+      "specialty": "The previous Sonnet, same price as Sonnet 5.5 but far behind it: use it only to compare.",
+      "facts": [["Price", "$2 / $10"], ["Context", "1M"]],
+      "benchmarks": [
+        {"key": "tb4", "value": "10.3%", "source": "anthropic-sonnet-5-5"},
+        {"key": "hle", "value": "54.9%", "source": "anthropic-sonnet-5-5"},
+        {"key": "osworld", "value": "57.0%", "note": "partial", "source": "anthropic-sonnet-5-5"},
+        {"key": "gdpval", "value": "1449", "source": "anthropic-sonnet-5-5"}
+      ]
+    },
+    {
+      "id": "claude-sonnet-4-6", "kind": "claude", "older": true, "name": "Sonnet 4.6",
+      "specialty": "An older Sonnet, kept for comparison; costs more than Sonnet 5.5 ($3/$15), no XHigh effort.",
+      "facts": [["Price", "$3 / $15"], ["Context", "1M"]], "benchmarks": []
+    },
+    {
+      "id": "claude-haiku-4-5", "kind": "claude", "older": true, "name": "Haiku 4.5",
+      "specialty": "The previous Haiku: costs 10× Haiku 5.5 and scores far lower; no effort levels.",
+      "facts": [["Price", "$1 / $5"], ["Context", "200K"]],
+      "benchmarks": [
+        {"key": "tb4", "value": "0.0%", "source": "anthropic-haiku-5-5"},
+        {"key": "hle", "value": "18.7%", "source": "anthropic-haiku-5-5"},
+        {"key": "osworld", "value": "15.7%", "note": "offline subset", "source": "anthropic-haiku-5-5"},
+        {"key": "gdpval", "value": "735", "source": "anthropic-haiku-5-5"}
+      ]
+    },
+    {
+      "id": "chatgpt", "kind": "bridge", "name": "@ChatGPT",
+      "specialty": "Ideas and alternatives: a second voice for brainstorming and general topics.",
+      "version": "Whatever chatgpt.com serves your account: GPT-6 Luna on the Free plan, GPT-6 Sol on Plus (reported in November 2026; the reply's model menu is the final word).",
+      "tags": ["Brainstorming"],
+      "best_for": ["Brainstorming and refining ideas", "A different angle on Claude's answer", "General topics"],
+      "weaker_at": ["No access to this conversation's files or tools: it sees only what Claude sends it", "Free-plan Luna is a light model: far behind on agentic coding"],
+      "facts": [["Through", "the AI bridge (your web account)"], ["Replies", "10–60 s"]],
+      "benchmarks": [
+        {"key": "tb4", "value": "16.4%", "note": "GPT-6 Luna", "source": "anthropic-haiku-5-5"},
+        {"key": "hle", "value": null, "source": "anthropic-haiku-5-5"},
+        {"key": "osworld", "value": "48.9%", "note": "GPT-6 Luna, offline subset", "source": "anthropic-haiku-5-5"},
+        {"key": "gdpval", "value": "1437", "note": "GPT-6 Luna", "source": "anthropic-haiku-5-5"}
+      ]
+    },
+    {
+      "id": "gemini", "kind": "bridge", "name": "@Gemini",
+      "specialty": "Visuals, animation and current information from the web.",
+      "version": "\"Gemini Auto\": Google picks the model per prompt (on the free plan reportedly Flash-Lite, and Gemini 4 Hydrogen since Nov 12, 2026). Not a fixed version.",
+      "tags": ["Current info", "Visuals"],
+      "best_for": ["Up-to-date facts and online data", "Describing visuals and animation", "A second view with fresh sources"],
+      "weaker_at": ["Slow to start: up to a minute or more before the first word", "The model changes per prompt, so quality varies"],
+      "facts": [["Through", "the AI bridge (your web account)"], ["Replies", "can take ~60 s to start"]],
+      "benchmarks": []
+    },
+    {
+      "id": "grok", "kind": "bridge", "name": "@Grok",
+      "specialty": "Open, blunt, less filtered takes.",
+      "version": "Whatever grok.com serves the free tier (xAI's newest is Grok 4.7, Sep 2026; the free tier's model isn't published).",
+      "tags": ["Blunt take"],
+      "best_for": ["A frank second opinion", "Pushing back on a consensus"],
+      "weaker_at": ["The free tier runs out fast (\"Free tier limit reached\")", "No published benchmarks for the version you get"],
+      "facts": [["Through", "the AI bridge (your web account)"]],
+      "benchmarks": []
+    },
+    {
+      "id": "qwen2.5-coder:7b", "kind": "offline", "name": "qwen2.5-coder 7B",
+      "specialty": "A code specialist that runs on this machine, with no internet.",
+      "tags": ["Offline", "Code"],
+      "best_for": ["Writing and explaining code with nothing leaving the laptop", "Working without internet"],
+      "weaker_at": ["Far below Claude on real multi-step coding", "Slow on this CPU-only machine; 4.7 GB to load"],
+      "facts": [["Size", "7.6B parameters · 4.7 GB on disk"], ["Context", "up to 128K (the app's Context length setting applies)"]],
+      "benchmarks": [
+        {"key": "humaneval", "value": "88.4%", "source": "qwen-coder-report"},
+        {"key": "mbpp", "value": "83.5%", "source": "qwen-coder-report"}
+      ]
+    },
+    {
+      "id": "phi4-mini", "kind": "offline", "name": "phi4-mini",
+      "specialty": "A small general model on this machine: quick, private, offline.",
+      "tags": ["Offline", "Smallest"],
+      "best_for": ["Short private text: rewording, quick questions", "Simple math and logic", "The fastest offline answer here"],
+      "weaker_at": ["Little world knowledge for its size (MMLU 67.3)", "Not for long or hard tasks"],
+      "facts": [["Size", "3.8B parameters · 2.5 GB on disk"], ["Context", "up to 128K (the app's Context length setting applies)"]],
+      "benchmarks": [
+        {"key": "mmlu", "value": "67.3%", "source": "phi4-mini-card"},
+        {"key": "gsm8k", "value": "88.6%", "source": "phi4-mini-card"}
+      ]
+    }
+  ],
+  "small_tests": [
+    {"key": "humaneval", "area": "Code", "test": "HumanEval", "what": "short Python functions from a description (small-model test)"},
+    {"key": "mbpp", "area": "Code", "test": "MBPP", "what": "basic Python programming problems"},
+    {"key": "mmlu", "area": "Knowledge", "test": "MMLU (5-shot)", "what": "multiple-choice questions across 57 subjects"},
+    {"key": "gsm8k", "area": "Math", "test": "GSM8K (8-shot, CoT)", "what": "grade-school word problems"}
+  ],
+  "sources": {
+    "anthropic-fable-5-2": {"title": "Introducing Claude Fable 5.2 and Claude Mythos 5.2 (Anthropic, Nov 9, 2026)", "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2", "read": "2026-11-27"},
+    "anthropic-opus-5-5": {"title": "Introducing Claude Opus 5.5 (Anthropic, Sep 22, 2026)", "url": "https://www.anthropic.com/claude-opus-5-5", "read": "2026-11-27"},
+    "anthropic-sonnet-5-5": {"title": "Introducing Claude Sonnet 5.5 (Anthropic, Sep 28, 2026)", "url": "https://www.anthropic.com/claude-sonnet-5-5", "read": "2026-11-27"},
+    "anthropic-haiku-5-5": {"title": "Introducing Claude Haiku 5.5 (Anthropic, Oct 7, 2026; GPT-6 Luna column as reported there)", "url": "https://www.anthropic.com/claude-haiku-5-5", "read": "2026-11-27"},
+    "anthropic-models": {"title": "Models overview (Claude Platform Docs): prices, context, default effort", "url": "https://platform.claude.com/docs/en/about-claude/models/overview", "read": "2026-11-27"},
+    "qwen-coder-report": {"title": "Qwen2.5-Coder Technical Report, Table 16 (7B-Instruct)", "url": "https://arxiv.org/abs/2409.12186", "read": "2026-11-27"},
+    "phi4-mini-card": {"title": "Phi-4-mini-instruct model card (Microsoft, Hugging Face)", "url": "https://huggingface.co/microsoft/Phi-4-mini-instruct", "read": "2026-11-27"}
+  }
+}

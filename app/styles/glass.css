@@ -1,0 +1,136 @@
+/* Liquid Glass (2026-11-19, discussions/2026-11-19-uyanixus-ui-redesign-liquid-glass.md).
+   Every colour from the mode's @ux_* (appearance.py); {WINDOW} {PANEL} {BUBBLE} {CHROME} are
+   per-layer alphas for dark or light. The real blur is Hyprland's, behind the window. Shadows
+   only on floating chrome (header clusters, composer, popovers): cairo pays for each blur.
+   Bubble fills and edges come from speaker_css() (translucent under this style). */
+
+/* --- type: a proportional sans for the UI, monospace for code and Steps --- */
+window.ux { font-family: "Inter", "Noto Sans", "Cantarell", sans-serif; font-size: 13px;
+            background: alpha(@ux_bg, {WINDOW}); border: none; }
+window.ux .md-code .code, window.ux .ux-steps .step .detail,
+window.ux .diff-line, window.ux .ux-note-mono {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace; }
+window.ux .ux-steps .step, window.ux .ux-steps .step-group { font-size: 11.5px; }
+
+/* --- header: no bar of its own; the controls sit in floating glass clusters --- */
+window.ux headerbar { background: none; box-shadow: none; min-height: 44px; padding: 0 8px; }
+window.ux .ux-cluster, window.ux .ux-stagepill, window.ux .ux-seg, window.ux .ux-floatpill {
+  background: alpha(mix(@ux_bg, @ux_raised, 0.6), {CHROME});
+  border: 1px solid alpha(@ux_fg, {EDGE});
+  border-radius: 999px; padding: 3px;
+  box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}), 0 4px 14px 0 alpha(@ux_shadow, {SHADOW}); }
+window.ux .ux-cluster button, window.ux .ux-cluster menubutton > button,
+window.ux .ux-seg button {
+  background: none; border: none; border-radius: 999px; padding: 4px 12px; min-height: 26px;
+  font-weight: 600; box-shadow: none; }
+window.ux .ux-cluster button:hover, window.ux .ux-cluster menubutton > button:hover,
+window.ux .ux-seg button:hover { background: alpha(@ux_fg, 0.08); }
+window.ux .ux-cluster button:checked, window.ux .ux-seg button:checked {
+  background: alpha(@ux_fg, 0.14); box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}); }
+window.ux .ux-cluster button.primary { background: @ux_accent; color: @ux_on_accent; }
+window.ux .ux-cluster button:disabled { opacity: 0.4; }
+window.ux .ux-cluster button.icon { padding: 4px 9px; }
+
+/* the stage pill: where this conversation stands */
+window.ux .ux-stagepill { padding: 3px; }
+window.ux .ux-stagepill .stage { font-weight: 600; }
+window.ux .ux-stagepill .stage-step.current { background: alpha(@ux_accent, 0.24); color: @ux_fg;
+                                               box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}); }
+
+/* the usage gauge: 28 px like the other header controls */
+window.ux .ux-gauge { padding: 0 8px; }
+window.ux .ux-gauge label { font-size: 11px; font-weight: 600; }
+window.ux .ux-gauge levelbar trough { background: alpha(@ux_fg, 0.14); border: none; border-radius: 999px; min-height: 5px; }
+window.ux .ux-gauge levelbar block.filled { background: #666; border-radius: 999px; }
+window.ux .ux-gauge levelbar block.empty { background: none; }
+window.ux .ux-gauge.warn levelbar block.filled { background: #d9822b; }
+
+/* --- side panels: glass sheets that push the chat aside --- */
+window.ux .ux-panel { background: alpha(mix(@ux_bg, @ux_raised, 0.5), {PANEL}); }
+window.ux .ux-grip { background: linear-gradient(to right, transparent 2px, alpha(@ux_fg, 0.08) 2px,
+                     alpha(@ux_fg, 0.08) 3px, transparent 3px); }
+window.ux .ux-grip:hover, window.ux .ux-grip.dragging { background: alpha(@ux_fg, 0.14); }
+window.ux .ux-side row, window.ux .ux-projects row { border-radius: 12px; }
+window.ux .ux-newconv { border-radius: 12px; }
+window.ux .ux-side row:hover, window.ux .ux-projects row:hover { background: alpha(@ux_fg, 0.06); }
+window.ux .ux-tabs { background: alpha(@ux_fg, 0.06); border-radius: 999px; padding: 3px; }
+window.ux .ux-tabs button { background: none; border: none; border-radius: 999px; font-weight: 600; }
+window.ux .ux-tabs button:checked { background: alpha(@ux_fg, 0.14); box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}); }
+window.ux .ux-steps .step, window.ux .ux-dec {
+  background: alpha(@ux_fg, 0.045); border: 1px solid alpha(@ux_fg, 0.07); border-radius: 12px;
+  padding: 8px 7px; }   /* text 16 px in from the panel: 8 margin + 1 border + 7 */
+window.ux .ux-steps .step .detail { background: alpha(@ux_bg, 0.35); border-radius: 6px; }
+window.ux .ux-steps .step-group {
+  background: alpha(@ux_fg, 0.045); border: 1px solid alpha(@ux_fg, 0.07); border-radius: 12px;
+  padding: 8px 7px; }
+window.ux .ux-steps .step-group .step { background: none; border: none; border-radius: 0;
+  border-top: 1px solid alpha(@ux_fg, 0.07); padding: 5px 2px; }
+
+/* --- the chat --- */
+window.ux .bubble { border-radius: 16px; border-style: solid; border-width: 1px; padding: 12px 14px;
+                    box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}); }
+window.ux .bubble.you { background: alpha(@ux_fg, 0.06); }
+window.ux .bubble .who { font-size: 12.5px; font-weight: 600; }
+window.ux .bubble .kind, window.ux .bubble .when { font-size: 11.5px; font-weight: 500; opacity: 0.65; }
+window.ux .bubble label.md-p,
+window.ux .bubble label.streaming { font-size: 14px; }   /* streaming = finished: no jump at the end;
+   Settings › Message text overrides it (appearance.message_css) */
+window.ux .md-code { background: alpha(@ux_bg, 0.45); border: 1px solid alpha(@ux_fg, 0.08); border-radius: 8px; }
+window.ux .md-table { border-radius: 8px; border-color: alpha(@ux_fg, 0.12); }
+
+/* --- the composer capsule --- */
+window.ux .ux-capsule {
+  background: alpha(mix(@ux_bg, @ux_raised, 0.6), {CHROME});
+  border: 1px solid alpha(@ux_fg, {EDGE}); border-radius: 22px; padding: 8px;
+  box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}), 0 4px 16px 0 alpha(@ux_shadow, {SHADOW}); }
+window.ux .ux-capsule .ux-input { background: none; border: none; padding: 4px 11px 6px 11px; }
+window.ux .ux-capsule dropdown.ux-chip-btn, window.ux .ux-capsule menubutton.ux-chip-btn {
+  background: none; border: none; box-shadow: none; padding: 0; }
+window.ux .ux-capsule button.ux-chip-btn, window.ux .ux-capsule menubutton.ux-chip-btn > button,
+window.ux .ux-capsule dropdown.ux-chip-btn > button {
+  background: alpha(@ux_fg, 0.07); border: 1px solid alpha(@ux_fg, 0.10); border-radius: 999px;
+  padding: 0 10px; min-height: 28px; font-size: 12px; font-weight: 600; }
+window.ux button.ux-send { border-radius: 999px; min-width: 32px; min-height: 32px; padding: 0; border: none;
+                     background: alpha(@ux_fg, 0.22); color: @ux_fg; box-shadow: none; }
+window.ux button.ux-send:hover { background: alpha(@ux_fg, 0.32); }
+window.ux button.ux-send.empty { background: alpha(@ux_fg, 0.10); opacity: 0.6; }
+window.ux .ux-comp-under button.ux-modelchip, window.ux menubutton.ux-projpick > button {
+  background: none; border: none; box-shadow: none; font-weight: normal; }
+window.ux .ux-comp-under button.ux-modelchip:hover, window.ux menubutton.ux-projpick > button:hover {
+  background: alpha(@ux_fg, 0.07); }
+/* (2026-11-28) the ring under the capsule reads like the chips beside it (this sheet outranks app.css) */
+window.ux .ux-comp-under .ux-gauge { border: none; padding: 0 8px; }
+window.ux .ux-comp-under .ux-gauge label { font-size: 13px; font-weight: normal; opacity: 0.75; }
+window.ux .ux-comp-under button.ux-widthbtn:hover { background: alpha(@ux_fg, 0.07); }
+window.ux .ux-capsule.ux-pill { border-radius: 999px; padding: 7px; }
+window.ux .ux-capsule .ux-gauge { border: none; }
+window.ux .ux-kindseg button { padding: 2px 16px; }
+window.ux .ux-capsule.ux-pill .ux-input { padding: 4px 8px; }
+window.ux .floating .ux-capsule {
+  box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}), 0 8px 28px 0 alpha(@ux_shadow, {SHADOW}); }
+
+/* confirm strips: small floating glass cards above the composer */
+window.ux .ux-confirm {
+  background: alpha(mix(@ux_bg, @ux_raised, 0.6), {CHROME}); border: 1px solid alpha(@ux_fg, {EDGE});
+  border-radius: 16px; box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}); }
+window.ux .ux-perm { border-left-color: #d9822b; }
+
+/* popovers float too */
+window.ux popover > contents { border-radius: 16px; background: alpha(@ux_raised, 0.97);
+  box-shadow: 0 6px 20px 0 alpha(@ux_shadow, {SHADOW}); }
+
+/* the note, image, review and settings pages */
+window.ux .ux-notehead { border-bottom: 1px solid alpha(@ux_fg, 0.07); }
+window.ux .ux-settings .setting { background: alpha(@ux_fg, 0.045); border: 1px solid alpha(@ux_fg, 0.08);
+                                  border-radius: 16px; }
+
+/* the Build page: its plan column is a glass sheet like the side panels; state pill and the
+   chat's build card are glass chrome */
+window.ux .ux-buildplan { background: alpha(mix(@ux_bg, @ux_raised, 0.5), {PANEL});
+                          border-right: 1px solid alpha(@ux_fg, 0.08); }
+window.ux .ux-buildstate { background: alpha(@ux_fg, 0.06); border-color: alpha(@ux_fg, {EDGE}); }
+window.ux .ux-buildstate.building, window.ux .ux-buildstate.waiting { background: alpha(@ux_accent, 0.24); }
+window.ux .ux-buildstate.applied { background: alpha(@ux_green, 0.22); }
+window.ux .ux-buildcard { background: alpha(mix(@ux_bg, @ux_raised, 0.6), {CHROME});
+                          border: 1px solid alpha(@ux_fg, {EDGE}); border-radius: 16px;
+                          box-shadow: inset 0 1px 0 alpha(@ux_rim, {RIM}); }

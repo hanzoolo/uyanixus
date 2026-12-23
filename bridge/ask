@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Talk to a web chat model (ChatGPT, Gemini, Grok) through the bridge worker.
+
+The provider comes from the command name: ask-chatgpt, ask-gemini,
+ask-grok (all links to this script), or `ask --via NAME`.
+
+Send (prints the reply; the chat URL goes to stderr), any provider:
+    ask-gemini "question"                        new chat
+    ask-grok --continue "follow-up"              the chat the bridge is on now
+    ask-gemini --url URL "follow-up"             inside that chat
+
+ChatGPT only (chats and projects):
+    ask-chatgpt "question"                       new chat
+    ask-chatgpt -f prompt.md                     prompt from a file (or pipe it on stdin)
+    ask-chatgpt --continue "follow-up"           the chat the bridge is on now
+    ask-chatgpt --url URL "follow-up"            inside that chat
+    ask-chatgpt --find "title" "follow-up"       inside the chat with that title
+    ask-chatgpt --project NAME "question"        new chat inside a project
+    ask-chatgpt --project NAME --find "title" "follow-up"
+
+Read (sends nothing):
+    ask-chatgpt --read --find "title" [--project NAME] [--last N]
+    ask-chatgpt --read --url URL [--last N]
+    ask-chatgpt --list [--project NAME] [--limit N]
+    ask-chatgpt --projects
+
+Matching is case-insensitive: exact title first, then "title contains".
+If that is not exactly one chat/project, nothing is sent and the candidates
+are printed (exit 4); pick one with --url.
+
+Exit codes: 0 ok · 1 error · 2 timed out (partial reply printed) ·
+3 worker not running · 4 no single match (candidates printed).
+"""
+
+import argparse
+import os
+import sys
+import time
+import uuid
+
+import protocol as P
+
+EXIT = {"ok": 0, "error": 1, "timeout": 2, "ambiguous": 4}
+PROVIDERS = ("chatgpt", "gemini", "grok")  # kept in sync with providers.py by a test
+
+
+def provider_from_name(argv0):
+    """ask-gemini -> gemini; plain `ask` -> None (needs --via)."""
+    base = os.path.basename(argv0)
+    return base[4:] if base.startswith("ask-") and base[4:] in PROVIDERS else None
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("prompt", nargs="*", help="prompt text (else -f or stdin)")
+    ap.add_argument("--via", choices=PROVIDERS, default=provider_from_name(sys.argv[0]),
+                    help="provider (default: from the command name)")
+    ap.add_argument("-f", "--file", help="read the prompt from a file")
+    ap.add_argument("-i", "--image", action="append", default=[], metavar="PATH",
+                    help="attach an image (png/jpg/webp/gif); repeat for more")
+    where = ap.add_argument_group("which chat")
+    where.add_argument("-c", "--continue", dest="cont", action="store_true",
+                       help="the chat the bridge is on now")
+    where.add_argument("-u", "--url", help="a chatgpt.com chat URL")
+    where.add_argument("--find", metavar="TITLE", help="chat whose title matches")
+    where.add_argument("-p", "--project", metavar="NAME", help="project to work in")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--read", action="store_true", help="print the chat as Markdown")
+    mode.add_argument("--list", action="store_true", help="list recent / project chats")
+    mode.add_argument("--projects", action="store_true", help="list projects")
+    ap.add_argument("--last", type=int, metavar="N", help="--read: only the last N messages")
+    ap.add_argument("--limit", type=int, default=30, metavar="N", help="--list: how many")
+    ap.add_argument("-t", "--timeout", type=int, default=300,
+                    help="seconds to wait for a reply (default 300)")
+    a = ap.parse_args()
+
+    if not a.via:
+        ap.error("which model? use ask-chatgpt / ask-gemini / ask-grok, or --via")
+    action = "read" if a.read else "list" if a.list else "projects" if a.projects else "send"
+    fields = {"id": uuid.uuid4().hex, "provider": a.via, "action": action,
+              "timeout": a.timeout}
+    for key, val in (("url", a.url), ("find", a.find), ("project", a.project),
+                     ("last", a.last), ("limit", a.limit if a.list else None)):
+        if val:
+            fields[key] = val
+    if a.cont:
+        fields["continue"] = True
+    if a.url and a.find:
+        ap.error("use --url or --find, not both")
+    if a.image:
+        if action != "send":
+            ap.error("--image goes with a message, not --" + action)
+        try:
+            fields["images"] = P.check_images(a.image)
+        except ValueError as e:
+            ap.error(str(e))
+
+    prompt = ""
+    if action == "send":
+        if a.file:
+            with open(a.file, encoding="utf-8") as f:
+                prompt = f.read()
+        elif a.prompt:
+            prompt = " ".join(a.prompt)
+        elif not sys.stdin.isatty():
+            prompt = sys.stdin.read()
+        if not prompt.strip():
+            ap.error("no prompt given")
+    elif a.prompt or a.file:
+        ap.error(f"--{action} sends nothing; drop the prompt text")
+
+    if not P.worker_running():
+        print("AI bridge worker is not running. Start it with:\n"
+              "  systemctl --user start ai-bridge", file=sys.stderr)
+        return 3
+
+    # One request slot: wait for other callers (the runner, the app, another
+    # session) to finish, up to the same budget as the reply itself. The lock is
+    # held until this process exits.
+    slot = P.take_client_lock(
+        a.timeout + 60,
+        on_wait=lambda: print(f"[ask-{a.via}] waiting for the bridge (another request is running)…",
+                              file=sys.stderr, flush=True))
+    if slot is None:
+        print(f"[ask-{a.via}] the bridge stayed busy with another request; nothing was sent",
+              file=sys.stderr)
+        return 1
+
+    P.write_atomic(P.INBOX, P.render(fields, prompt))
+
+    # The worker has its own timeout; allow extra for page load and lookups.
+    deadline = time.monotonic() + a.timeout + 60
+    while time.monotonic() < deadline:
+        msg = P.read(P.OUTBOX)
+        if msg and msg[0].get("id") == fields["id"]:
+            head, body = msg[0], msg[1].rstrip("\n")
+            status = head.get("status", "error")
+            if status == "error":
+                print(f"[ask-{a.via}] {body}", file=sys.stderr)
+            else:
+                print(body)
+            if status == "timeout":
+                print(f"[ask-{a.via}] reply timed out; text above may be partial",
+                      file=sys.stderr)
+            for img in head.get("images") or []:
+                print(f"[ask-{a.via}] image: {img}", file=sys.stderr)
+            if head.get("url"):
+                print(f"[ask-{a.via}] conversation: {head['url']}", file=sys.stderr)
+            return EXIT.get(status, 1)
+        if not P.worker_running():
+            print(f"[ask-{a.via}] worker stopped before replying", file=sys.stderr)
+            return 3
+        time.sleep(0.5)
+    print(f"[ask-{a.via}] no reply from the worker in time", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

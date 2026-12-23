@@ -1,0 +1,8 @@
+{
+  "about": "The tests Settings › Updates runs on this version before switching to it (app/updater.py). Each runs in the exported copy; window suites run under xvfb-run, one process each.",
+  "tests": [
+    {"name": "Bridge", "cwd": "bridge", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests"]},
+    {"name": "App", "cwd": "app", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_[bcghrstlu]*.py"]},
+    {"name": "Window", "cwd": "app", "display": true, "each": "tests/test_window*.py", "argv": ["python3", "-m", "unittest", "{module}"]}
+  ]
+}

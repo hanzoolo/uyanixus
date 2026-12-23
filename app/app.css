@@ -1,0 +1,669 @@
+/* UYANIXUS window: geometry and neutral tints only. No colour literals: the look's colours
+   come from ~/.config/controlpanel/style.css (.cp rules) and, per speaker, from the palette
+   via uyanixus.py speaker_css(). */
+
+/* Spacing (2026-11-22): one scale, one edge per layer, and the numbers live here, not in
+   uyanixus.py margin_* arguments.
+   - scale: 2 / 4 / 6 / 8 / 12 / 16 / 22 px.
+   - side panels (Conversations, Details): surfaces (rows, buttons, cards, the tab pill) sit
+     8 px in from the panel's edges; text inside them starts 16 px in. Section titles too.
+   - main column: bubbles, notices, confirm cards, the image strip and the composer capsule
+     all share the 22 px edge.
+   - header: its clusters sit 8 px in, on the panels' surface edge.
+   - nested corners are concentric: an inner radius is about the outer radius minus the
+     padding between them (bubble 16 → code/table 8; capsule 22 → its chips are pills).
+   - font sizes are px; zoom.py scales them all (the text size). */
+
+.ux headerbar { background: none; color: inherit; box-shadow: none; padding: 0 8px; }
+/* (2026-11-27) no window header: the chat column's own top row, seamless (no fill, no line) */
+.ux-topbar { min-height: 44px; padding: 0 8px; }
+/* once a conversation has started, the right-hand controls float in one capsule like the steps */
+.ux-floatpill { padding: 3px 4px; border-radius: 999px; border: 1px solid alpha(currentColor, 0.14);
+  background: mix(@ux_bg, @ux_fg, 0.06); box-shadow: 0 4px 14px 0 alpha(black, 0.25); }
+.ux-floatpill > .ux-stagepill-sep { min-width: 1px; min-height: 14px; margin: 0 4px;
+  background: alpha(currentColor, 0.18); }
+.ux headerbar .title { font-weight: bold; }
+
+/* the header's zones (the redesign, 2026-11-19): grouped clusters, the stage pill, the
+   Chat | Browser | Obsidian switch, the usage gauge. Neutral here; styles/glass.css adds glass. */
+.ux-cluster, .ux-seg { border-radius: 12px; }
+.ux-cluster > button, .ux-cluster > menubutton > button { margin: 0; }
+.ux-cluster button.icon { padding: 4px 9px; min-width: 18px; }
+.ux-bridge { margin-left: 8px; font-weight: bold; }
+/* every header control is 30 px tall and centred (alignment pass, 2026-11-25): icons, the
+   crumb chip, the stepper pill, the usage ring, the action, Activity and ⋯ (28 + the 1 px border) */
+.ux-stagepill { padding: 3px; border-radius: 999px; border: 1px solid alpha(currentColor, 0.14); }
+/* it floats over the chat now (2026-11-27): a solid back so messages don't show through */
+.ux-stagepill { background: mix(@ux_bg, @ux_fg, 0.06); box-shadow: 0 4px 14px 0 alpha(black, 0.25); }
+/* the app's name, at the top of the sidebar */
+.ux-apptitle { font-weight: 700; letter-spacing: 0.08em; font-size: 13px; }
+.ux-stagepill .stage { font-size: 12px; }
+/* the numbered stepper (2026-11-24): each step is number + name (+ the amber waiting dot);
+   22 px steps in a 3 px padded, 1 px bordered pill = 30 px. Steps are spaced, no separators. */
+.ux-stagepill .stage-step { padding: 2px 12px 2px 2px; border-radius: 999px; min-height: 18px; }
+.ux-stagepill .stage-step + .stage-step { margin-left: 2px; }
+.ux-stagepill .stage-step.current { background: alpha(currentColor, 0.10); }
+.ux-stagepill .stage-step.current .stage { font-weight: bold; }
+.ux-stagepill .stage-step.past { opacity: 0.75; }
+.ux-stagepill .stage-step.later { opacity: 0.4; }
+.ux-stagepill .stage-step:hover { background: alpha(currentColor, 0.06); }
+.ux-stagepill .stage-num { min-width: 16px; min-height: 16px; border-radius: 999px; font-size: 10px;
+                           font-weight: bold; border: 1px solid alpha(currentColor, 0.35);
+                           font-feature-settings: "tnum"; padding: 0; }
+.ux-stagepill .stage-step.past .stage-num { background: alpha(currentColor, 0.12); border-color: transparent; }
+.ux-stagepill .stage-step.current .stage-num { background: @ux_accent; color: @ux_on_accent; border-color: @ux_accent; }
+/* the kind switch at the pill's end, after a thin divider */
+.ux-stagepill .ux-stagepill-sep { min-width: 1px; min-height: 14px; margin: 0 4px 0 6px;
+  background: alpha(currentColor, 0.18); }
+.ux-stagepill button.ux-kindswitch { min-height: 22px; padding: 0 10px; border-radius: 999px; border: none;
+  box-shadow: none; background: none; font-size: 12px; opacity: 0.65; }
+.ux-stagepill button.ux-kindswitch:hover { opacity: 1; background: alpha(currentColor, 0.08); }
+.ux-stagepill .stage-dot { min-width: 6px; min-height: 6px; border-radius: 999px; background: #d9822b; }
+/* the header's right side: plain icon buttons, the crumb, one tonal action */
+.ux-hdr { min-height: 44px; }
+.ux-hdr button.ux-hicon, .ux-hdr menubutton.ux-hicon > button {
+  padding: 0; min-height: 28px; min-width: 28px; border-radius: 8px; }
+.ux-hdr menubutton.ux-hicon { padding: 0; }
+/* the crumb (2026-11-27): "[icon] Project / ◈ System / Title", each context part a plain
+   link-like button (no border, a hover fill); a normal conversation shows only its title */
+.ux-crumb { margin-left: 4px; }
+.ux-crumb button.ux-crumb-part { min-height: 28px; padding: 0 6px; border-radius: 8px; border: none;
+  box-shadow: none; background: none; opacity: 0.7; }
+.ux-crumb button.ux-crumb-part:hover { opacity: 1; background: alpha(currentColor, 0.08); }
+.ux-crumb .crumb-sep { opacity: 0.35; }
+.ux-crumb .crumb-conv { opacity: 0.9; font-weight: 600; margin-left: 2px; }
+/* tonal action (≈ #252b36 / #3b6ea5 / #7ab4f5): the header's one action and Review changes */
+.ux-hdr button.ux-action, button.ux-tonal {
+  min-height: 28px; padding: 0 12px; border-radius: 8px; box-shadow: none;
+  background: mix(@ux_accent, #1e1e1e, 0.88); border: 1px solid mix(@ux_accent, #1e1e1e, 0.25);
+  color: mix(@ux_accent, white, 0.35); font-weight: 600; }
+button.ux-tonal:hover, .ux-hdr button.ux-action:hover { background: mix(@ux_accent, #1e1e1e, 0.80); }
+.ux-dot { min-width: 6px; min-height: 6px; border-radius: 999px; }
+.bubble .who, .ux-dec .who { color: #999; }
+.bubble .badge, .ux-dec .badge.who { border: none; padding: 0; }
+.ux-hdr button.ux-action:disabled, button.ux-tonal:disabled { opacity: 0.45; }
+.ux-hdr button.ux-hact { min-height: 28px; padding: 0 10px; border-radius: 8px; }
+.ux-menu button { padding: 6px 12px; }
+/* the size display while zooming (uyanixus._show_size): a dark capsule mid-window, like a
+   volume OSD; dark in both modes so it reads over any page */
+label.ux-osd { background: alpha(black, 0.80); color: white; border-radius: 999px;
+  padding: 10px 20px; font-size: 15px; font-weight: 600; }
+button.ux-newtoast { min-height: 26px; padding: 0 14px; border-radius: 999px; font-size: 0.9em;
+                     background: alpha(@ux_accent, 0.85); color: white; border: none;
+                     box-shadow: 0 2px 8px alpha(black, 0.3); }
+/* @ routing: the autocomplete list and the empty-state cards */
+.ux-mention-pop row { border-radius: 6px; }
+.ux-mention-pop row:selected { background: alpha(@ux_accent, 0.25); }
+.ux-mention-name { font-weight: bold; color: @ux_accent; }
+button.ux-mention-card { padding: 10px 14px; border-radius: 12px; min-width: 150px;
+                         border: 1px solid alpha(currentColor, 0.14); background: alpha(currentColor, 0.04); }
+button.ux-mention-card:hover { border-color: alpha(@ux_accent, 0.6); background: alpha(@ux_accent, 0.08); }
+.ux-seg { padding: 2px; border: 1px solid alpha(currentColor, 0.14); border-radius: 999px; }
+.ux-seg button { border: none; background: none; border-radius: 999px; padding: 2px 12px; min-height: 24px; }
+.ux-seg button:checked { background: alpha(currentColor, 0.14); font-weight: bold; }
+.ux-gauge { padding: 0 8px; min-height: 26px; min-width: 10px; border-radius: 999px;
+            border: 1px solid alpha(currentColor, 0.12); }
+.ux-gauge label { font-size: 11px; }
+.ux-gauge levelbar trough { min-height: 5px; border-radius: 999px; border: none; background: alpha(currentColor, 0.14); }
+.ux-gauge levelbar block.filled { border-radius: 999px; background: alpha(currentColor, 0.7); }
+.ux-gauge levelbar block.empty { background: none; }
+.ux-gauge-btn, .ux-gauge-btn > button { padding: 0; min-height: 0; min-width: 0; background: none;
+                                       border: none; box-shadow: none; }
+.ux-gauge-btn > button:hover .ux-gauge { background: alpha(currentColor, 0.06); }
+
+/* the usage popover: labelled metrics, monochrome meters (#666 on #2a2a2a) until 80% */
+.ux-usage { padding: 10px 12px; min-width: 240px; }
+.ux-usage-name { font-size: 12px; }
+.ux-usage-val { font-size: 12px; font-weight: 600; font-feature-settings: "tnum"; }
+.ux-usage-sub { font-size: 11px; color: #999; }
+.ux-usage levelbar.ux-meter trough { min-height: 4px; border-radius: 999px; border: none; background: #2a2a2a; }
+.ux-usage levelbar.ux-meter block.filled { border-radius: 999px; background: #666; }
+.ux-usage levelbar.ux-meter block.empty { background: none; }
+.ux-usage levelbar.ux-meter.warn block.filled { background: #d9822b; }
+
+/* keyboard (2026-11-28): a FocusBox the keys can land on (the header's steps) shows a ring only
+   after keyboard use; GTK sets :focus-visible only then, so a mouse click never shows it */
+.ux-focusable:focus-visible { outline: 2px solid alpha(currentColor, 0.55); outline-offset: 2px; }
+/* the message ↑/↓ is on: a ring round the whole message (its text only shows a caret) */
+.bubble:focus-within:focus-visible { outline: 2px solid alpha(currentColor, 0.35); outline-offset: 6px; }
+.bubble label:focus-visible { outline: none; }      /* one ring, not a second round the paragraph */
+
+/* a message's Copy / Second opinion / chat ↗: only on hover or keyboard focus */
+.bubble .bubble-actions { opacity: 0; transition: opacity 140ms ease-out; }
+.bubble:hover .bubble-actions, .bubble:focus-within .bubble-actions { opacity: 1; }
+
+/* side panels, beside the chat (their fill comes from uyanixus.py speaker_css). Their width
+   is set in code (dragged on the grip, clamped there), so no min-width here. */
+.ux-side list { background: none; color: inherit; }
+/* (.ux … list > row: outranks the Look's ".cp .looklist row", which has its own margins) */
+.ux .ux-side list > row { padding: 7px 8px; border-radius: 10px; margin: 0 8px 1px 8px; color: inherit; }
+.ux .ux-side.looklist { border-right: none; }   /* the grip draws the edge */
+.ux-side .conv-title { font-weight: normal; }
+/* (2026-11-27, ChatGPT-style) the sidebar's top: the name + collapse, the search capsule */
+.ux-sidetitle { min-height: 44px; padding: 0 8px 0 11px; }
+/* one size for the top-left icon buttons (sidebar, rail, notes head): 30 px, like the top row's */
+.ux-sidetitle button.ux-hicon, .ux-railtop button.ux-hicon, .ux-notes-head button.ux-hicon {
+  padding: 0; min-height: 30px; min-width: 30px; border-radius: 8px; }
+.ux-railtop { padding-left: 11px; }
+.ux-sidesearch { margin: 2px 8px 8px 8px; min-height: 34px; border-radius: 999px; padding: 0 10px;
+  background: alpha(currentColor, 0.07); border: none; box-shadow: none; }
+.ux-sidelabel { font-size: 12px; opacity: 0.55; font-weight: 600; }
+.ux-sidekeys { font-size: 11px; opacity: 0; }
+button.ux-sideitem:hover .ux-sidekeys { opacity: 0.5; }
+.ux-gicon { -gtk-icon-size: 16px; min-width: 20px; }
+.ux-avatar-sm { min-width: 20px; min-height: 20px; border-radius: 999px; font-size: 10px; font-weight: bold;
+  background: alpha(currentColor, 0.12); padding: 0; }
+.ux-syshint { font-size: 11px; }
+/* (2026-11-27) the rail: the closed sidebar as a strip of icons (ChatGPT's), pop-outs beside it */
+.ux-rail { min-width: 52px; padding: 0 0 10px 0; box-shadow: inset -1px 0 0 0 alpha(currentColor, 0.08); }
+.ux-railtop { min-height: 44px; }
+button.ux-railbtn { min-width: 36px; min-height: 36px; padding: 0; border-radius: 10px; }
+button.ux-railbtn:hover { background: alpha(currentColor, 0.08); }
+menubutton.ux-railacct > button { padding: 2px; border-radius: 999px; border: none; box-shadow: none; }
+.ux-railpop > contents { min-width: 280px; }
+.ux-railpop-body { padding: 4px; }
+.ux-railpop .ux-sidesearch { margin: 2px 2px 6px 2px; }
+button.ux-railconv { padding: 6px 10px; }
+/* the start screen's Recents: three cards under the @ cards, the same 720 px edges */
+.ux-recents-head { font-weight: 600; }
+button.ux-recents-all { padding: 0 8px; min-height: 24px; font-size: 12px; }
+button.ux-recent-card { padding: 12px 14px; border-radius: 14px; min-height: 112px;
+  background: alpha(currentColor, 0.04); border: 1px solid alpha(currentColor, 0.10); box-shadow: none; }
+button.ux-recent-card:hover { background: alpha(currentColor, 0.08); }
+.ux-recent-kind { font-size: 11px; }
+.ux-recent-title { font-weight: 700; }
+.ux-recent-text { font-size: 12px; }
+.ux-sidehead { margin: 12px 8px 4px 16px; }
+.ux-sidehead .section-title { margin-top: 0; }
+.ux-newconv { margin: 12px 8px 8px 8px; }
+/* sidebar (248 px): All / New / Search, then one scroll: PROJECTS, SYSTEMS, the grouped history;
+   Settings + bridge at the foot. Every surface 8 px in, every text/icon 16 px in. */
+button.ux-sideitem.ux-allitem { margin-top: 0; }
+window.ux .ux-side button.flat.ux-sideitem.ux-current, window.ux .ux-side list.ux-filters > row.ux-current {
+  background: alpha(@ux_accent, 0.16); }
+.ux-sidesec { margin: 16px 8px 2px 16px; min-height: 24px; }
+.ux-sidesec .section-title { margin-top: 0; }
+button.ux-secadd { min-height: 22px; min-width: 22px; padding: 0; border-radius: 7px; opacity: 0; }
+.ux-sidesec:hover button.ux-secadd { opacity: 0.6; }
+button.ux-secadd:hover, button.ux-secadd:focus { opacity: 1; }
+.ux-filters { background: none; color: inherit; }
+.ux .ux-side list.ux-filters > row { padding: 7px 8px; margin: 0 8px 1px 8px; }
+.ux-filters-empty { margin: 2px 16px 4px 16px; }
+/* the user's projects (groups.py): an icon tile in the project's colour. Colours are named in
+   groups.json and only become colours here; the tile is the colour at low alpha. */
+.ux-gc-grey { color: #8f8f99; }    .ux-gc-red { color: #e5484d; }     .ux-gc-orange { color: #f2884b; }
+.ux-gc-yellow { color: #e5b93a; }  .ux-gc-green { color: #3fb871; }   .ux-gc-teal { color: #2bb3b3; }
+.ux-gc-blue { color: #4c8ff0; }    .ux-gc-purple { color: #a070e0; }  .ux-gc-pink { color: #e0609e; }
+.ux-gtile { min-width: 28px; min-height: 28px; border-radius: 8px; background: alpha(currentColor, 0.18); }
+.ux-gtile-big { min-width: 36px; min-height: 36px; border-radius: 10px; }
+.ux-gicon-sm { -gtk-icon-size: 14px; }
+.ux-menu-hint { margin: 4px 12px; }
+/* the project editor: icon grid in the picked colour, round swatches */
+.ux-gicons flowboxchild { padding: 0; min-width: 0; min-height: 0; }
+.ux-gicons button.ux-gpick { min-width: 26px; min-height: 26px; padding: 0; border-radius: 8px; }
+window.ux .ux-gicons button.ux-gpick:checked { background: alpha(@ux_accent, 0.25); }
+button.ux-swatch { min-width: 26px; min-height: 26px; padding: 0; border-radius: 999px; }
+window.ux button.ux-swatch:checked { background: none; box-shadow: inset 0 0 0 2px alpha(@ux_accent, 0.9); }
+.ux-swatch-dot { min-width: 18px; min-height: 18px; border-radius: 999px; background: currentColor; }
+.ux-ginstr { background: transparent; }
+.ux-geditor scrolledwindow { border: 1px solid alpha(currentColor, 0.15); border-radius: 8px; }
+.ux-gerr { color: #e5484d; }
+.ux-avatar { min-width: 28px; min-height: 28px; border-radius: 8px; font-weight: bold;
+             background: alpha(currentColor, 0.12); padding: 0; }
+button.ux-sideitem { margin: 0 8px 1px 8px; min-height: 34px; padding: 0 8px; border-radius: 10px; }
+.ux-sideicon { opacity: 0.75; }
+.ux-keys { font-size: 11px; opacity: 0.5; }
+.ux-search { margin: 4px 8px; }
+.ux-grouphead { padding: 16px 8px 4px 8px; }
+.ux-grouphead .section-title { margin-top: 0; }
+.ux-tag { font-size: 11px; padding: 0 7px; border-radius: 999px; background: alpha(currentColor, 0.10); }
+/* Outcomes page (2026-11-26): one card per conversation's outcome. The state's colour is the
+   tag's ux-gc-* class (outcomes.GROUPS) and a 3 px bar on the card's left: an inset shadow, not a
+   border-left (a non-uniform border costs 60–80 ms a frame on the cairo renderer). */
+.ux-outtitle { font-weight: 700; font-size: 1.1em; }
+.ux-outpage .ux-search { margin: 0; min-width: 220px; }
+.ux-outfilters { padding: 8px 22px 4px 22px; }
+button.ux-outchip { min-height: 26px; padding: 0 12px; border-radius: 999px; }
+button.ux-outchip:checked { background: alpha(@ux_accent, 0.18); }
+.ux-outlist { padding: 10px 22px 22px 22px; }
+.ux-outcome-card { padding: 12px 14px 10px 16px; border-radius: 12px; background: alpha(currentColor, 0.045); }
+.ux-outcome-card.ux-out-talking  { box-shadow: inset 3px 0 alpha(#8f8f99, 0.9); }
+.ux-outcome-card.ux-out-decided  { box-shadow: inset 3px 0 #e5b93a; }
+.ux-outcome-card.ux-out-building { box-shadow: inset 3px 0 #4c8ff0; }
+.ux-outcome-card.ux-out-done     { box-shadow: inset 3px 0 #3fb871; }
+.ux-outcome-card .ux-tag { padding: 1px 8px; }
+.ux-outcome-excerpt { opacity: 0.85; }
+.ux-outcome-whole { opacity: 0.85; }
+.ux-outcome-full { padding-top: 6px; }
+/* 2026-12-13: "About" / "Outcome" before the two excerpt lines, one width so the texts line up */
+.ux-outcome-label { min-width: 64px; font-size: 0.85em; font-weight: 600; opacity: 0.55; padding-top: 1px; }
+/* a label's colour: surface.css's `window.ux label { color: inherit }` outranks a bare .ux-gc-*,
+   so the state tags (and the stale line) name the label; same hexes as the .ux-gc-* palette */
+window.ux label.ux-tag.ux-gc-grey   { color: #8f8f99; }
+window.ux label.ux-tag.ux-gc-yellow { color: #e5b93a; }
+window.ux label.ux-tag.ux-gc-blue   { color: #4c8ff0; }
+window.ux label.ux-tag.ux-gc-green  { color: #3fb871; }
+window.ux label.ux-stale { color: #e5b93a; opacity: 0.9; }
+.ux-sidefoot { margin: 4px 0 10px 0; }
+.ux-sidefoot > separator { margin-bottom: 4px; }
+.ux-sidefoot .ux-bridge { margin: 6px 16px 0 16px; font-weight: normal; font-size: 0.9em; }
+/* the account row (2026-11-27): avatar + name, its menu has Settings, Usage, keys, guide, bridge */
+.ux-sidefoot > separator + menubutton.ux-acct { margin-top: 2px; }
+menubutton.ux-acct { margin: 0 8px; padding: 0; }
+menubutton.ux-acct > button { padding: 6px 8px; border-radius: 10px; border: none; box-shadow: none; }
+.ux-acct-av { min-width: 28px; min-height: 28px; border-radius: 999px; font-weight: bold;
+  background: alpha(@ux_accent, 0.35); color: @ux_fg; }
+.ux-acct-dot { min-width: 9px; min-height: 9px; border-radius: 999px; margin: 0 -1px -1px 0;
+  background: alpha(currentColor, 0.4); box-shadow: 0 0 0 2px @ux_bg; }
+.ux-acct-dot.ok { background: #3fb871; }
+.ux-acct-dot.err { background: #e5484d; }
+.ux-acct-dot.warn { background: #d9822b; }   /* the service runs, a site failed last time */
+.ux-acct-name { font-weight: 600; }
+.ux-acctmenu .ux-bridge { margin: 6px 12px 4px 12px; font-size: 0.9em; }
+/* each site's last known state + Check & fix (2026-12-20) */
+.ux-acctmenu .ux-sites { margin: 0 12px 2px 12px; }
+.ux-site { font-size: 0.85em; opacity: 0.75; }
+window.ux .ux-site.ok { color: #3fb871; opacity: 1; }
+window.ux .ux-site.warn { color: #d9822b; opacity: 1; }
+window.ux .ux-site.err { color: #e5484d; opacity: 1; }
+.ux-acctmenu button.mini { margin: 0 6px 4px 6px; }
+.ux-acctmenu > contents { min-width: 230px; }
+.ux-acctmenu separator { margin: 4px 0; }
+
+/* Settings (2026-11-27): a dialog over the app. The backdrop dims, the card is the window's
+   raised surface; nav on the left, hairline rows on the right (no boxed cards). */
+.ux-scrim { background: alpha(black, 0.38); }
+.ux-dimmed { opacity: 0.45; }
+.ux-setdlg { background: @ux_raised; color: @ux_fg; border-radius: 14px;
+  border: 1px solid alpha(@ux_fg, 0.10); box-shadow: 0 18px 48px 0 alpha(black, 0.45); }
+.ux-sethead { padding: 12px 12px 12px 20px; border-bottom: 1px solid alpha(@ux_fg, 0.08); }
+.ux-settitle { font-size: 15px; font-weight: 600; }
+button.ux-setclose { min-width: 30px; min-height: 30px; padding: 0; border-radius: 8px; }
+.ux-setnav { min-width: 196px; padding: 14px 10px; }
+.ux-setsearch { margin: 0 2px 6px 2px; min-height: 32px; border-radius: 9px; }
+list.ux-setnavlist { background: none; color: inherit; }
+list.ux-setnavlist > row { padding: 7px 10px; border-radius: 9px; margin: 1px 0; color: inherit; }
+list.ux-setnavlist > row:hover { background: alpha(currentColor, 0.06); }
+list.ux-setnavlist > row:selected { background: alpha(@ux_accent, 0.18); color: @ux_fg; }
+list.ux-setnavlist > row.ux-setnavsep { padding: 6px 12px; min-height: 0; }
+list.ux-setnavlist > row.ux-setnavsep:hover { background: none; }
+.ux-setdlg > box > separator { background: alpha(@ux_fg, 0.08); min-width: 1px; }
+.ux-spage { padding: 18px 28px 28px 28px; }
+.ux-spage-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.ux-spage-intro { margin-bottom: 6px; }
+.ux-spage-sec { margin: 22px 0 2px 0; }
+window.ux .ux-setdlg .setting { background: none; border: none; border-radius: 0; box-shadow: none;
+  margin: 0; padding: 14px 0; border-bottom: 1px solid alpha(@ux_fg, 0.07); }
+window.ux .ux-setdlg .ux-instr { background: none; border: none; box-shadow: none; padding: 0; margin: 0; }
+window.ux .ux-setdlg .ux-instr > box:first-child { margin: 4px 0 6px 0; }
+window.ux .ux-setdlg .setting.ux-keyrow { padding: 8px 0; }
+/* Usage: the popover's meters, a little thicker; colours follow the mode */
+.ux-setdlg levelbar.ux-meter trough { min-height: 6px; border-radius: 999px; border: none;
+  background: alpha(currentColor, 0.10); }
+.ux-setdlg levelbar.ux-meter block.filled { border-radius: 999px; background: alpha(currentColor, 0.45); }
+.ux-setdlg levelbar.ux-meter block.empty { background: none; }
+.ux-setdlg levelbar.ux-meter.warn block.filled { background: #d9822b; }
+.ux-keys { font-family: monospace; font-size: 12px; padding: 2px 8px; border-radius: 6px;
+  background: alpha(currentColor, 0.08); }
+.ux-setdlg .setting.ux-flash { background: alpha(@ux_accent, 0.14); }
+window.ux .ux-setdlg button.ux-sresult { padding: 10px 12px; border-radius: 10px; margin: 1px 0;
+  background: none; border: none; box-shadow: none; }
+/* Settings › Model guide (modelguide.json) */
+.ux-gpick { font-weight: 700; }
+window.ux .ux-setdlg .setting.ux-geffort { padding: 9px 0; }
+.ux-glevel { min-width: 76px; }
+window.ux .ux-setdlg .setting.ux-gcard { padding: 16px 0 18px 0; }
+.ux-gname { font-size: 14px; }
+.ux-gspec { opacity: 0.9; }
+.ux-gcolhead { margin: 2px 0 2px 0; }
+.ux-gmark { font-weight: 700; min-width: 10px; }
+.ux-gmark.ok { color: #3fb871; }
+.ux-gmark.warn { color: #d9822b; }
+.ux-gfacts { margin-top: 2px; }
+.ux-gval { font-size: 15px; font-weight: 700; }
+.ux-gnote { font-size: 11px; opacity: 0.55; }
+/* the guide's tables (2026-11-28): Claude in UYANIXUS, Benchmarks. Lines are inset shadows, not
+   one-sided borders (cairo is slow on non-uniform borders); no colour literals, so every style fits */
+.ux-gintro { margin-bottom: 8px; }
+.ux-gtable { margin: 2px 0 4px 0; }
+.ux-gthead { padding: 6px 0 8px 0; box-shadow: inset 0 -1px alpha(currentColor, 0.18); }
+.ux-gth { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.6; }
+.ux-gtstage { margin-top: 14px; padding: 4px 10px; border-radius: 8px; background: alpha(currentColor, 0.06); }
+.ux-gtstagename { font-weight: 700; }
+window.ux .ux-setdlg .setting.ux-gtrow { padding: 10px 0; box-shadow: inset 0 -1px alpha(currentColor, 0.07); }
+.ux-gup { font-size: 12px; opacity: 0.85; }
+.ux-gtsub { margin: 14px 0 2px 0; }
+window.ux .ux-setdlg .setting.ux-gdim { opacity: 0.6; }
+window.ux label.ux-gval.ux-gbest { color: @ux_accent; }
+.ux-gladder { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: alpha(currentColor, 0.05); }
+.ux-gladsteps { font-weight: 600; }
+.ux-golder { margin: 14px 0 0 0; opacity: 0.8; }
+window.ux .ux-setdlg .setting.ux-golderrow { padding: 10px 0; }
+.ux-gfoot { margin-top: 8px; }
+.ux-gsrc { margin: 1px 0; }
+button.ux-glink, .ux-glink > button { padding: 2px 0; min-height: 0; }
+window.ux .ux-setdlg button.ux-sresult:hover { background: alpha(currentColor, 0.07); }
+/* the drag edge between a panel and the chat: the panel's border line, brighter on hover */
+.ux-grip { min-width: 5px; background: linear-gradient(to right, transparent 2px,
+           alpha(currentColor, 0.12) 2px, alpha(currentColor, 0.12) 3px, transparent 3px); }
+.ux-grip:hover, .ux-grip.dragging { background: alpha(currentColor, 0.16); }
+
+.ux-chat { padding: 18px 22px 8px 22px; }
+.ux-chat.ux-has-steps { padding-top: 54px; }   /* room under the floating stepper */
+.ux-welcome { margin: 60px 40px; }
+.ux-welcome .big { font-size: 22px; font-weight: bold; }
+/* "In ▣ Project ✕" above the heading: where this new conversation will live */
+.ux-welcome-ctx { padding: 2px 4px 2px 12px; border-radius: 999px; background: alpha(currentColor, 0.06);
+  margin-bottom: 2px; }
+.ux-welcome-ctx .ux-welcome-ctx-name { font-weight: 600; }
+.ux-welcome-ctx button.ux-welcome-ctx-x { min-height: 22px; min-width: 22px; padding: 0; border-radius: 999px;
+  border: none; box-shadow: none; background: none; opacity: 0.6; }
+.ux-welcome-ctx button.ux-welcome-ctx-x:hover { opacity: 1; background: alpha(currentColor, 0.1); }
+/* the "+ New in …" row heading a project's or system's list */
+.ux .ux-side list > row.ux-newin { padding: 6px 8px; margin-bottom: 4px; }
+.ux .ux-side list > row.ux-newin:hover { background: alpha(currentColor, 0.08); }
+
+.bubble { border-radius: 12px; padding: 12px 14px; background: alpha(currentColor, 0.04);
+          border-left: 3px solid alpha(currentColor, 0.25); color: inherit; }
+.bubble.you { border-left-width: 0; border-right: 3px solid alpha(currentColor, 0.25); }
+.bubble.to-model { background: alpha(currentColor, 0.02); }
+.bubble.failed { border-left-style: dashed; }
+/* under a failed reply: what the bridge check found, Check & fix / Resend (2026-12-20) */
+.bubble .fix-strip { margin-top: 4px; padding-top: 8px; border-top: 1px dashed alpha(currentColor, 0.18); }
+.bubble .who { font-weight: bold; font-size: 12px; }
+/* the speaker's name: plain neutral text after its 6 px dot (2026-11-24), not a capsule */
+.bubble .badge { border: none; padding: 0; }
+.bubble .kind { font-size: 11px; opacity: 0.75; }
+.bubble .when { font-size: 11px; opacity: 0.6; }
+.bubble .streaming { opacity: 0.92; }
+.bubble button.mini, .bubble menubutton.mini > button { padding: 0 8px; min-height: 22px; font-size: 11px; }
+
+.md-h1 { font-size: 19px; font-weight: bold; margin-top: 4px; }
+.md-h2 { font-size: 17px; font-weight: bold; margin-top: 4px; }
+.md-h3, .md-h4, .md-h5, .md-h6 { font-size: 15px; font-weight: bold; margin-top: 2px; }
+.md-code { border-radius: 6px; background: alpha(currentColor, 0.07); }
+.md-code .lang { font-size: 11px; opacity: 0.7; }
+.md-code .code { font-family: monospace; font-size: 12.5px; padding: 2px 10px 10px 10px; }
+.md-quote { border-left: 3px solid alpha(currentColor, 0.25); padding-left: 10px; opacity: 0.85; }
+.md-table { border: 1px solid alpha(currentColor, 0.15); border-radius: 6px; }
+.md-table .cell { padding: 4px 10px; }
+.md-table .head { font-weight: bold; background: alpha(currentColor, 0.06); }
+
+.ux-notice { font-size: 12px; opacity: 0.75; margin: 2px 0; }
+.ux-notice.err { opacity: 1; }
+
+.ux-composer { padding: 8px 22px 16px 22px; }
+.ux-composer textview, .ux-composer textview text { background: none; color: inherit; }
+/* the composer capsule: text on top, the chips and Send below */
+.ux-capsule { border-radius: 14px; border: 1px solid alpha(currentColor, 0.18);
+              background: alpha(currentColor, 0.05); padding: 8px; }
+/* the text starts where the chips' text does (8 + 1 border + 10 padding) */
+.ux-input { padding: 4px 11px 6px 11px; }
+/* a chip is drawn once: on the button, or on a dropdown's / menubutton's inner button only
+   (styling both drew a pill inside a pill) */
+/* the composer's row: chip, attach and Send share one 30 px height (alignment pass, 2026-11-25) */
+button.ux-chip-btn, dropdown.ux-chip-btn > button, menubutton.ux-chip-btn > button {
+  font-size: 12px; min-height: 28px; padding: 0 10px; border-radius: 999px; }
+dropdown.ux-chip-btn, menubutton.ux-chip-btn { padding: 0; margin: 0; border: none;
+                                               background: none; box-shadow: none; }
+/* the model card (hover the chip; 2026-11-27): MODEL | OLDER (slides out) | EFFORT, one-click rows */
+.ux-modelchip-arrow { opacity: 0.7; }
+.ux-pickcard { padding: 4px 2px 2px 2px; }
+.ux-pickcol { min-width: 132px; }
+.ux-pickcol > .section-title { margin: 2px 10px 4px 10px; font-size: 11px; }
+.ux-modelpick .ux-pickrow { padding: 4px 10px; min-height: 26px; border-radius: 8px; font-size: 13px; }
+.ux-modelpick .ux-pickrow.ux-current { font-weight: bold; }   /* the tint: surface.css ux-current */
+.ux-modelpick .ux-pickmore.open { background: alpha(currentColor, 0.08); }
+.ux-modelpick .ux-pickrow:disabled { opacity: 0.4; }
+.ux-pickmark { margin-left: 6px; }
+.ux-picktag { font-size: 11px; }
+.ux-pickrule { margin: 6px 2px; opacity: 0.5; }
+.ux-pickfoot { font-size: 11px; margin: 2px 10px 2px 10px; }
+.ux-activity { margin: 0 6px; }
+.ux-comp-hint { font-size: 11px; opacity: 0.5; margin: 0 8px; }
+button.ux-attach { min-width: 32px; min-height: 32px; padding: 0; border-radius: 999px; }
+/* (2026-11-27, Claude's) Send: a grey round button with an arrow; a square while it's Stop;
+   dimmer while there's nothing to send */
+window.ux button.ux-send { min-width: 32px; min-height: 32px; padding: 0; border-radius: 999px; border: none;
+  background: alpha(currentColor, 0.22); color: inherit; box-shadow: none; }
+window.ux button.ux-send:hover { background: alpha(currentColor, 0.32); }
+window.ux button.ux-send.empty { background: alpha(currentColor, 0.10); opacity: 0.6; }
+window.ux button.ux-send.stop { background: alpha(currentColor, 0.22); }
+/* under the capsule: Project ▾ (left), model · effort (right), plain text like Claude's */
+.ux-comp-under { margin: 6px 10px 0 10px; }
+window.ux .ux-comp-under button.ux-modelchip, window.ux menubutton.ux-projpick > button {
+  background: none; border: none; box-shadow: none; min-height: 28px; padding: 0 8px; border-radius: 8px;
+  font-size: 13px; }
+window.ux .ux-comp-under button.ux-modelchip:hover, window.ux menubutton.ux-projpick > button:hover {
+  background: alpha(currentColor, 0.07); }
+menubutton.ux-projpick { padding: 0; }
+/* (2026-11-28) the width toggle and the usage ring under the capsule, sized like the chips */
+window.ux .ux-comp-under button.ux-widthbtn { min-height: 28px; min-width: 28px; padding: 0;
+  border-radius: 8px; background: none; border: none; box-shadow: none; }
+window.ux .ux-comp-under button.ux-widthbtn:hover { background: alpha(currentColor, 0.07); }
+window.ux .ux-comp-under .ux-gauge { border: none; min-height: 28px; padding: 0 8px; border-radius: 8px; }
+window.ux .ux-comp-under .ux-gauge label { font-size: 13px; font-weight: normal; opacity: 0.75; }
+.ux-chev { -gtk-icon-size: 14px; opacity: 0.6; }
+/* the pill (2026-11-27): one row while the text fits a line — chips · text · ring + Send */
+.ux-capsule.ux-pill { border-radius: 999px; padding: 7px; }
+.ux-capsule.ux-pill .ux-input { padding: 4px 8px; }
+.ux-placeholder { opacity: 0.45; margin: 0 11px; }
+.ux-pill .ux-placeholder { margin: 0 8px; }
+/* the usage ring beside Send: the row's height, no capsule of its own (it read as an empty button) */
+.ux-capsule .ux-gauge { min-height: 28px; border: none; }
+/* the start screen's Discussion | Plan & build: a roomier segment than Settings' */
+.ux-kindseg { margin-top: 4px; }
+.ux-kindseg button { padding: 3px 16px; min-height: 26px; }
+/* a segment's halves are not buttons of their own: the Look's button border and fill drew
+   two pills inside the pill (classic) */
+window.ux .ux-seg button { border-color: transparent; box-shadow: none; }
+window.ux .ux-seg button:not(:checked):not(:hover) { background: none; }
+/* the start screen: the composer floats under the heading (no dock padding) */
+.floating .ux-composer { padding: 0; }
+
+.ux-tabs { margin: 8px; }
+.ux-sechead { margin: 10px 16px 6px 16px; font-weight: 600; font-size: 0.85em; opacity: 0.75; }
+.ux-execlog { margin: 4px 8px 8px 8px; }
+.ux-execlog > title { padding: 6px 4px; font-weight: 600; font-size: 0.85em; opacity: 0.75; }
+.ux-tabbody { margin: 0 8px 8px 8px; }
+.ux-steps .step { padding: 6px 8px; border-radius: 8px; }
+.ux-steps .step expander title { padding: 2px 0; }
+.ux-steps .step .detail { font-family: monospace; font-size: 11.5px; padding: 6px 8px;
+                          background: alpha(currentColor, 0.05); border-radius: 4px; }
+.ux-steps .step.denied, .ux-steps .step.failed { background: alpha(currentColor, 0.05); }
+.ux-steps .step .meta { font-size: 11px; opacity: 0.65; }
+/* the Execution log grouped by reply (2026-11-28): a header per reply, its rows inside */
+.ux-steps .step-group { padding: 6px 8px; border-radius: 8px; background: alpha(currentColor, 0.03); }
+.ux-steps .step-group > expander > title { padding: 2px 0; }
+.ux-steps .step-group .gtitle { font-weight: 600; }
+.ux-steps .step-group .meta { font-size: 11px; opacity: 0.65; }
+.ux-steps .step-group .counts { font-size: 11px; opacity: 0.85; }
+.ux-steps .step-group .warn { font-size: 11px; }   /* its red: appearance.py EXECLOG */
+.ux-steps .step-group .note { font-size: 11px; }   /* amber: appearance.py EXECLOG */
+/* where the model changes in the chat (2026-11-28): a thin line, the words in the middle */
+.ux-model-switch { margin: 6px 0; }
+.ux-model-switch separator { background: alpha(currentColor, 0.15); min-height: 1px; }
+.ux-model-switch .switch-text { font-size: 0.85em; opacity: 0.7; }
+.ux-steps .step-rows { margin: 6px 0 2px 0; }
+.ux-steps .step-group .step { padding: 4px 6px; background: none;
+                              border-top: 1px solid alpha(currentColor, 0.07); border-radius: 0; }
+
+.ux-confirm { opacity: 1; margin: 4px 22px 0 22px; padding: 8px 12px; border-radius: 10px;
+              background: alpha(currentColor, 0.06); }
+.ux-notehead { padding: 10px 22px 6px 22px; border-bottom: 1px solid alpha(currentColor, 0.10); }
+
+/* stages, Details tabs, decisions, plan (2026-11-19). Colours: none here — badges take the
+   speaker colours from speaker_css(); the rest is opacity and weight. */
+/* (min-width 0: Adwaita gives stackswitcher text buttons 100 px each, which set the Details
+   panel's minimum width) */
+.ux-tabs > button, .ux-tabs > button.text-button { padding: 2px 12px; min-height: 26px; min-width: 0; }
+.ux-dec { padding: 8px 7px; border-radius: 8px; background: alpha(currentColor, 0.04); }
+.ux-dec .dec-title { font-weight: bold; }
+.ux-dec button.ux-dec-approve { min-height: 24px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+.ux-dec .badge { border: 1px solid alpha(currentColor, 0.4); border-radius: 999px; padding: 0 8px;
+                 font-size: 11px; }
+.ux-dec .dec-ok, .dec-ok { font-size: 12px; opacity: 0.8; }
+.plan-title { font-weight: bold; font-size: 15px; }
+.plan-step { padding: 3px 0; }
+.plan-mark { opacity: 0.8; }
+.ux-decision { opacity: 0.9; }
+
+/* Projects (2026-11-19) */
+.ux-chip { padding: 0 10px; border: 1px solid alpha(currentColor, 0.18); border-radius: 999px; }
+
+/* images (2026-11-19) */
+.ux-thumb { padding: 2px; border-radius: 8px; border: 1px solid alpha(currentColor, 0.15); }
+.ux-pending { padding: 4px 22px 0 22px; }
+.ux-pending-chip { border-radius: 8px; background: alpha(currentColor, 0.05); padding: 2px; }
+
+/* Build mode (2026-11-19): colours of diff lines come from speaker_css() */
+.ux-buildbar { padding: 8px 10px; border-radius: 8px; background: alpha(currentColor, 0.05); }
+.ux-diff { margin: 2px 0; }
+.ux-diff .diff-body { margin-top: 4px; padding: 6px 8px; border-radius: 8px; background: alpha(currentColor, 0.04); }
+.diff-line { font-family: monospace; font-size: 12px; }
+.diff-hunk { opacity: 0.6; }
+.plan-step.step-doing { font-weight: bold; }
+.plan-step.step-done { opacity: 0.75; }
+.step-note { font-size: 11.5px; }
+/* permission card: neutral surface, 3 px amber left border (2026-11-24) */
+.ux-perm { border: none; border-left: 3px solid #d9822b; background: alpha(currentColor, 0.06);
+           border-radius: 6px 10px 10px 6px; }
+.ux-perm button.ux-ghost { background: none; border: 1px solid alpha(currentColor, 0.2); }
+.ux-perm button.ux-amber { background: #d9822b; color: #141414; border: none; }
+.ux-perm button.ux-amber:hover { background: shade(#d9822b, 1.08); }
+
+/* the Build page (2026-11-22): the plan column on the left (on the side-panel insets), the
+   build's stream on the right (on the 22 px main edge); the state pill in the head */
+.ux-buildplan { border-right: 1px solid alpha(currentColor, 0.10); }
+.ux-buildplan-body { padding: 12px 8px 12px 16px; }
+.ux-buildplan-body > .section-title { margin: 0 0 4px 0; }
+/* the build bar: Step by step | Run all, ⋮ and Review changes on one 30 px height */
+.ux-buildbar { padding: 10px; }
+.ux-paceseg > button { min-height: 28px; padding: 0 10px; font-size: 12px; }
+.ux-buildbar menubutton.mini > button { min-height: 28px; min-width: 28px; padding: 0; }
+.ux-buildbar button.ux-review { margin-top: 2px; }
+.ux-buildhint { margin: 8px 22px 16px 22px; }
+.ux-buildstate { padding: 2px 12px; border-radius: 999px; font-size: 12px; font-weight: bold;
+                 border: 1px solid alpha(currentColor, 0.18); }
+.ux-buildstate.building, .ux-buildstate.waiting { background: alpha(currentColor, 0.10); }
+.ux-buildstate.planning, .ux-buildstate.ready, .ux-buildstate.paused { opacity: 0.85; }
+/* the discussion's link to its build */
+.ux-buildcard { opacity: 1; padding: 8px 8px 8px 12px; border-radius: 10px;
+                border: 1px solid alpha(currentColor, 0.16); background: alpha(currentColor, 0.04); }
+
+/* the Offline models page (localpage.py) */
+.ux-local-side { padding-bottom: 8px; }
+.ux-local-side .ux-local-search { margin: 0 8px 6px 8px; }
+.ux-local-head { padding: 10px 22px 0 22px; }
+.ux-local-title { font-weight: bold; font-size: 15px; }
+.ux-local-actions, .ux-row-actions { opacity: 0; transition: opacity 140ms ease-out; }
+.ux-side row:hover .ux-local-actions, .ux-side row:focus-within .ux-local-actions,
+.ux-side row:hover .ux-row-actions, .ux-side row:focus-within .ux-row-actions { opacity: 1; }
+/* a conversation's ⋯ menu (Rename, Move to trash): icon-sized, on the row's right edge; it stays
+   visible while its menu is open (.ux-open). Rename also by double-click. */
+.ux-side menubutton.ux-row-actions > button { min-height: 24px; min-width: 24px; padding: 0; border-radius: 8px; }
+.ux-side .ux-row-actions.ux-open { opacity: 1; }
+.ux-side list > row button.mini:not(.ux-row-actions) { min-height: 26px; padding: 0 10px; border-radius: 8px; }
+/* inline rename (list row, header title): a plain field the height of the text it replaces */
+entry.ux-rename { min-height: 26px; padding: 0 6px; border-radius: 8px; }
+.ux-local-state { margin-left: 12px; }
+/* the chat's Options card, the models manager */
+.ux-local-opts { margin: 8px 22px 0 22px; }
+.ux-local-system { padding: 4px 6px; background: transparent; }
+.ux-local-models { padding-top: 14px; }
+.ux-local-modellist { background: transparent; }
+.ux-local-modellist > row { border-radius: 10px; }
+.ux-local-modelrow { padding: 8px 10px; }
+.ux-local-modelrow .conv-title { font-weight: bold; }
+.ux-local-modelshead .section-title { margin-top: 0; }
+
+/* Settings › Claude Code (2026-11-26): the instruction flow ①–⑥ and the user's rules */
+.ux-instr { margin-bottom: 6px; }
+.ux-instr-num { min-width: 26px; min-height: 26px; border-radius: 999px; font-weight: bold; font-size: 12px;
+                background: alpha(currentColor, 0.08); }
+.ux-instr-when { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid alpha(currentColor, 0.14);
+                 opacity: 0.8; }
+.ux-instr-tokens { min-width: 92px; }
+.ux-rule-problem { color: @ux_red; }
+.ux-tools { padding-top: 10px; padding-bottom: 10px; }
+
+/* the Note graph page: the dashboard's notegraph_view.py in the app. Its graph-* rules are
+   copied from ~/.config/taskbar/style.css; the dash-* ones it reuses are redone here without
+   colour literals (alpha(currentColor) + the app's named colours), so every Look and mode works. */
+.ux-graphpage .ux-notehead { padding-bottom: 0; }
+.dash-page { padding: 12px 22px 16px 22px; font-size: 13px; }
+.dash-page .hot, .dash-page .dash-item { font-weight: bold; }
+.dash-head { padding-bottom: 12px; border-bottom: 1px solid alpha(currentColor, 0.08); }
+.dash-left  { padding: 16px 22px 0 0; }
+.dash-right { padding: 16px 0 0 22px; border-left: 1px solid alpha(currentColor, 0.08); }
+.dash-section-title { font-size: 12px; font-weight: bold; letter-spacing: 1.5px; opacity: 0.85; }
+.dash-label { font-size: 12px; opacity: 0.65; }
+.dash-legend-value { font-weight: bold; }
+.dash-count { font-size: 24px; font-weight: bold; }
+.dash-count.dl-red { color: @ux_red; }
+.dash-reading { opacity: 0.85; }
+.dash-sub { font-size: 13px; font-weight: bold; letter-spacing: 1px; opacity: 0.85; }
+button.dash-icon { background: transparent; border: none; border-radius: 8px; min-width: 26px; min-height: 26px;
+                   padding: 0; font-size: 11px; opacity: 0.75; }
+button.dash-icon:hover { background: alpha(currentColor, 0.08); opacity: 1; }
+button.dash-edit { padding: 2px 10px; min-height: 0; border-radius: 8px; font-size: 12px; }
+.dash-dot { font-size: 9px; }
+.dash-dot.ok    { color: @ux_green; }
+.dash-dot.watch { color: @ux_accent; }
+.dash-dot.act   { color: @ux_red; }
+.dash-status-text { opacity: 0.65; }
+.dash-segs { border: 1px solid alpha(currentColor, 0.16); border-radius: 8px; }
+.dash-seg { padding: 5px 16px 0 16px; border-radius: 7px; }
+.dash-seg.on { background: alpha(@ux_accent, 0.18); }
+.graph-counts { padding: 2px 0 0 0; }
+.graph-count { padding: 2px 6px 0 6px; border-radius: 6px; }
+.graph-count:hover { background: alpha(currentColor, 0.05); }
+.graph-tools { padding: 4px 0 2px 0; }
+.graph-caption { font-size: 11px; letter-spacing: 1.2px; }
+.graph-seg { padding: 3px 12px; }
+.graph-folder { padding: 2px 2px; }
+.graph-folder.graph-off { opacity: 0.4; }
+.graph-folder.graph-off label { text-decoration: line-through; }
+.graph-zoom { margin: 10px; }
+button.graph-zoom-btn { min-width: 30px; min-height: 30px; font-size: 15px;
+                        background: alpha(currentColor, 0.06); border: 1px solid alpha(currentColor, 0.12); }
+button.graph-zoom-btn:hover { background: alpha(currentColor, 0.14); }
+.graph-key { margin: 0 0 12px 12px; }
+.graph-details { padding-top: 16px; }
+.graph-title { font-size: 17px; }
+button.graph-chip { padding: 2px 9px; min-height: 0; border-radius: 6px; font-size: 12px; box-shadow: none;
+                    background: alpha(currentColor, 0.04); border: 1px solid alpha(currentColor, 0.12); }
+button.graph-chip:hover { background: alpha(currentColor, 0.10); }
+.graph-preview-box { border-left: 2px solid alpha(currentColor, 0.15); padding: 2px 0 2px 12px; }
+.graph-facts { padding: 2px 0; }
+list.graph-list { background: transparent; }
+list.graph-list > row { background: transparent; border-radius: 6px; }
+list.graph-list > row:hover { background: alpha(currentColor, 0.06); }
+list.graph-list > row:selected { background: alpha(currentColor, 0.12); }
+.graph-row { padding: 4px 2px; }
+label.graph-preview { font-family: "JetBrainsMono Nerd Font", monospace; font-size: 12px; }
+
+/* the Notes panel (notespane.py): your own notes, beside the sidebar */
+.ux-notes-head { margin: 0 8px 6px 8px; min-height: 44px; }   /* 44 px: the top row's height */
+.ux-notes-head .ux-seg button { padding: 2px 8px; }
+.ux-notes .ux-notes-title { margin: 6px 16px 0 16px; }
+.ux-notes .ux-notes-hint { margin: 4px 16px; }
+.ux-notes-sep { margin: 6px 8px 0 8px; }
+textview.ux-notes-editor, textview.ux-notes-editor text { background: transparent; }
+.ux-notes-saved { margin: 4px 16px 8px 16px; font-size: 11px; }
+.ux-note-snip { font-size: 11px; }
+
+/* (2026-11-28) Settings › Appearance: picture cards, the live preview, the Apply bar */
+.ux-vizrow { padding-top: 12px; padding-bottom: 12px; }
+.ux-optcards { margin-top: 6px; }
+button.ux-optcard { padding: 6px 6px 4px 6px; border-radius: 12px; }
+button.ux-optcard:checked { box-shadow: inset 0 0 0 2px @ux_accent; }
+.ux-optpic { border-radius: 8px; }
+.ux-optname { font-size: 12px; }
+.ux-pvframe { margin: 4px 18px 6px 18px; border-radius: 14px; }
+.ux-pv { margin: 14px 26px; padding: 10px 0 12px 0; border-radius: 16px; }
+.ux-pvchat { padding: 0 22px; }
+.ux-pvcap { padding: 8px; margin: 0 22px; }
+.ux-applybar { padding: 10px 18px; border-top: 1px solid alpha(currentColor, 0.08); }
+.ux-applybar.ux-attn { background: alpha(@ux_accent, 0.12); }
+.ux-applybar.ux-attn label { opacity: 1; font-weight: 600; }

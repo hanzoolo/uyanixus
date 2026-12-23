@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+# runtime state lives in ~/.local/share/ai-bridge; never commit it if copied in
+chrome-profile/
+*.md.tmp*
+bridge.log
+
+# dated pre-change backups (CLAUDE.md §9) are local only
+backups/
