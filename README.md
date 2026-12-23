@@ -2,7 +2,7 @@
 
 **Claude discussing with ChatGPT, Gemini and Grok, in one conversation.** A GTK4 app where Claude (through Claude Code, headless) leads a discussion and brings in the web models through your own logged-in accounts. Every step stays visible, and the outcome is saved as a note in your Obsidian vault.
 
-![UYANIXUS](docs/screenshots/app.png)
+![UYANIXUS](docs/screenshots/app.jpg)
 
 *Part of [uyanArch](https://github.com/hanzoolo/uyanArch). The screenshot shows a sample discussion (demo data).*
 
